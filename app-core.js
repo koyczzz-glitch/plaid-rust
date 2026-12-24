@@ -22,6 +22,7 @@
     cart: store.get('cart', []),
     promo: store.get('promo', ''),
     user: store.get('user', null),
+    token: store.get('token', ''),
     orders: store.get('orders', []),
     serverFilter: 'all',
     view: 'shop',
@@ -34,6 +35,70 @@
   if (!Array.isArray(state.cart)) state.cart = [];
   if (!Array.isArray(state.orders)) state.orders = [];
   if (!state.orders || typeof state.orders !== 'object') state.orders = [];
+
+  /* ---------------- API воркера: вход через Steam и заказы ---------------- */
+  const API = String(window.PLAID_API || '').replace(/\/+$/, '');
+  const apiEnabled = !!API;
+
+  async function api(path, opts) {
+    const o = opts || {};
+    const headers = Object.assign({}, o.headers || {});
+    if (state.token) headers['Authorization'] = 'Bearer ' + state.token;
+    if (o.body !== undefined) headers['Content-Type'] = 'application/json';
+    const res = await fetch(API + path, {
+      method: o.method || 'GET',
+      headers: headers,
+      body: o.body !== undefined ? JSON.stringify(o.body) : undefined
+    });
+    let data = null;
+    try { data = await res.json(); } catch (e) { data = null; }
+    if (!res.ok) {
+      const err = new Error((data && data.error) || ('HTTP ' + res.status));
+      err.status = res.status;
+      throw err;
+    }
+    return data || {};
+  }
+
+  function consumeSteamHash() {
+    const h = location.hash || '';
+    const m = h.match(/[#&]steam_token=([a-f0-9]{64})/i);
+    const failed = /[#&]steam_error=1/.test(h);
+    if (!m && !failed) return;
+    try { history.replaceState(null, '', location.pathname + location.search); } catch (e) { /* ignore */ }
+    if (m) {
+      state.token = m[1].toLowerCase();
+      store.set('token', state.token);
+    }
+    if (failed) toast(t('auth.errSteam'));
+  }
+
+  async function loadMe() {
+    if (!apiEnabled || !state.token) return;
+    try {
+      const me = await api('/api/me');
+      state.user = { nick: me.nick || me.steamId, steamId: me.steamId, loginAt: me.loginAt || new Date().toISOString(), real: true };
+      store.set('user', state.user);
+    } catch (e) {
+      if (e.status === 401) { state.token = ''; store.del('token'); state.user = null; store.del('user'); }
+    }
+    renderAuthArea(); renderCart();
+    if (state.user) {
+      await loadOrders();
+      if (state.pendingCheckout) {
+        state.pendingCheckout = false;
+        if (cartTotals().count) doCheckout();
+      }
+    }
+  }
+
+  async function loadOrders() {
+    if (!apiEnabled || !state.token) return;
+    try {
+      const res = await api('/api/orders');
+      state.orders = Array.isArray(res.orders) ? res.orders : [];
+    } catch (e) { /* оставляем прежний список */ }
+  }
 
   const t = (key, vars) => {
     const dict = window.I18N[state.lang] || window.I18N.ru;
@@ -202,7 +267,10 @@
     const promoInput = $('#promoInput');
     if (promoInput) promoInput.value = state.promo || '';
     const note = $('#cartFoot .muted');
-    if (note) note.textContent = state.user ? t('cart.steamNote').replace('Для оформления войдите через Steam', 'Демо-оплата: заказ сохранится в браузере').replace('Sign in via Steam to check out', 'Demo checkout: the order is saved in your browser') : t('cart.steamNote');
+    if (note) {
+      if (apiEnabled) note.textContent = state.user ? t('cart.orderNote') : t('cart.steamNote');
+      else note.textContent = state.user ? t('cart.steamNote').replace('Для оформления войдите через Steam', 'Демо-оплата: заказ сохранится в браузере').replace('Sign in via Steam to check out', 'Demo checkout: the order is saved in your browser') : t('cart.steamNote');
+    }
   }
 
   /* ---------------- Магазин: карточки ---------------- */
@@ -322,13 +390,54 @@
     });
   }
 
-  function doCheckout() {
+  function buildOrderLines(order) {
+    const lines = [];
+    lines.push(t('order.no') + ': ' + order.id);
+    lines.push(t('order.player') + ': ' + (order.player || order.nick || '') + ' (' + (order.steamId || (state.user && state.user.steamId) || '—') + ')');
+    (order.items || []).forEach((it) => lines.push('• ' + it.qty + ' × ' + it.name + ' — ' + price(it.price)));
+    if (order.discount > 0) lines.push(t('cart.discount') + ': −' + price(order.discount));
+    lines.push(t('order.total') + ': ' + price(order.total));
+    return lines.join('\n');
+  }
+
+  function showOrderModal(order) {
+    const sum = $('#orderSummary');
+    if (sum) sum.textContent = buildOrderLines(order);
+    openModal('orderModal');
+  }
+
+  async function doCheckout() {
     const { items, subtotal, discount, total } = cartTotals();
     if (!items.length) return;
+    if (apiEnabled) {
+      if (!state.token) { state.pendingCheckout = true; closeCart(); openAuthModal(); return; }
+      const payload = {
+        items: items.map((it) => ({
+          name: (it.product.type === 'rank' ? it.product.name : L(it.product.name)) + (it.product.type === 'rank' ? ' · ' + L(it.variant.label) : ''),
+          qty: it.qty,
+          price: it.unit * it.qty
+        })),
+        subtotal: subtotal,
+        discount: discount,
+        promo: state.promo || ''
+      };
+      try {
+        const res = await api('/api/orders', { method: 'POST', body: payload });
+        if (res.order) state.orders.unshift(res.order);
+        state.cart = [];
+        saveCart();
+        closeCart();
+        showOrderModal(res.order || { id: '—', items: items.map((it) => ({ name: L(it.product.name), qty: it.qty, price: it.unit * it.qty })), subtotal, discount, total });
+      } catch (e) {
+        toast(t('order.err'));
+      }
+      return;
+    }
     const order = {
       id: 'PL-' + Date.now().toString(36).toUpperCase().slice(-6),
       date: new Date().toISOString(),
       player: state.user ? state.user.nick : '',
+      steamId: state.user && state.user.steamId ? state.user.steamId : '',
       items: items.map((it) => ({
         name: (it.product.type === 'rank' ? it.product.name : L(it.product.name)) + (it.product.type === 'rank' ? ' · ' + L(it.variant.label) : ''),
         qty: it.qty, price: it.unit * it.qty, unit: it.unit
@@ -340,15 +449,7 @@
     state.cart = [];
     saveCart();
     closeCart();
-    const lines = [];
-    lines.push(t('order.no') + ': ' + order.id);
-    lines.push(t('order.player') + ': ' + order.player + ' (' + (state.user && state.user.steamId ? state.user.steamId : '—') + ')');
-    order.items.forEach((it) => lines.push('• ' + it.qty + ' × ' + it.name + ' — ' + price(it.price)));
-    if (order.discount > 0) lines.push(t('cart.discount') + ': −' + price(order.discount));
-    lines.push(t('order.total') + ': ' + price(order.total));
-    const sum = $('#orderSummary');
-    if (sum) sum.textContent = lines.join('\n');
-    openModal('orderModal');
+    showOrderModal(order);
   }
 
   /* ---------------- Авторизация через Steam (демо) ---------------- */
@@ -386,6 +487,7 @@
       drop.querySelector('[data-logout]').addEventListener('click', () => {
         drop.classList.remove('open');
         state.user = null; store.del('user');
+        if (apiEnabled) { state.token = ''; store.del('token'); state.orders = []; }
         renderAuthArea(); renderCart();
         toast(t('auth.logoutDone'));
       });
@@ -409,6 +511,14 @@
   function openAuthModal() {
     const err = $('#authError');
     if (err) { err.classList.add('hidden'); err.textContent = ''; }
+    if (apiEnabled) {
+      const real = $('#authReal'); if (real) real.classList.remove('hidden');
+      const form = $('#authForm'); if (form) form.classList.add('hidden');
+      const note = $('#authNote'); if (note) note.classList.add('hidden');
+      const demo = $('#authDemoWrap'); if (demo) demo.classList.add('hidden');
+      const btn = $('#steamLoginBtn');
+      if (btn) btn.setAttribute('href', API + '/auth/steam?return=' + encodeURIComponent(location.origin + location.pathname));
+    }
     const nickInput = $('#authNick');
     if (nickInput && state.user) nickInput.value = state.user.nick || '';
     openModal('authModal');
@@ -442,7 +552,22 @@
     });
   }
 
-  function openProfileModal() {
+  function profileOrderHtml(o) {
+    const when = o.date || o.createdAt || '';
+    const st = o.status || '';
+    const stColor = st === 'paid' ? '#43c97a' : (st === 'cancelled' ? '#ff8a80' : '#ffb648');
+    const stHtml = st ? ' <span style="font-size:11px;font-weight:700;color:' + stColor + '">· ' + esc(t('order.status.' + st)) + '</span>' : '';
+    const items = Array.isArray(o.items) ? o.items : [];
+    const whenStr = when ? new Date(when).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'en-GB') : '—';
+    return '<div class="cart-item" style="cursor:default"><div class="ci-emblem">' + esc(o.id.slice(-2)) + '</div><div class="ci-main">' +
+      '<div class="ci-name">' + esc(t('order.no')) + ' ' + esc(o.id) + stHtml + '</div>' +
+      '<div class="ci-sub">' + esc(whenStr) + ' · ' + esc(o.player || o.nick || '') + '</div>' +
+      '<div class="ci-sub" style="margin-top:6px">' + items.map((it) => esc(it.qty + ' × ' + it.name)).join('<br>') + '</div>' +
+      '<div class="ci-bottom"><span class="muted" style="font-size:12px">' + esc(t('profile.items')) + '</span><span class="ci-price">' + price(o.total) + '</span></div>' +
+    '</div></div>';
+  }
+
+  function renderProfileModal() {
     const body = $('#profileBody');
     if (!body) return;
     const u = state.user;
@@ -450,12 +575,7 @@
     const initial = (u.nick || 'P').charAt(0).toUpperCase();
     const dateStr = u.loginAt ? new Date(u.loginAt).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'en-GB') : '—';
     const ordersHtml = state.orders.length
-      ? state.orders.map((o) => '<div class="cart-item" style="cursor:default"><div class="ci-emblem">' + esc(o.id.slice(-2)) + '</div><div class="ci-main">' +
-          '<div class="ci-name">' + esc(t('order.no')) + ' ' + esc(o.id) + '</div>' +
-          '<div class="ci-sub">' + esc(new Date(o.date).toLocaleString(state.lang === 'ru' ? 'ru-RU' : 'en-GB')) + ' · ' + esc(o.player) + '</div>' +
-          '<div class="ci-sub" style="margin-top:6px">' + o.items.map((it) => esc(it.qty + ' × ' + it.name)).join('<br>') + '</div>' +
-          '<div class="ci-bottom"><span class="muted" style="font-size:12px">' + esc(t('profile.items')) + '</span><span class="ci-price">' + price(o.total) + '</span></div>' +
-        '</div></div>').join('')
+      ? state.orders.map(profileOrderHtml).join('')
       : '<div class="cart-empty" style="padding:26px 10px">' + esc(t('profile.noOrders')) + '</div>';
     body.innerHTML =
       '<div style="display:flex;gap:14px;align-items:center;margin-bottom:18px">' +
@@ -469,10 +589,20 @@
     const btn = $('#profileLogout');
     if (btn) btn.addEventListener('click', () => {
       state.user = null; store.del('user');
+      if (apiEnabled) { state.token = ''; store.del('token'); state.orders = []; }
       closeModal('profileModal');
       renderAuthArea(); renderCart();
       toast(t('auth.logoutDone'));
     });
+  }
+
+  async function openProfileModal() {
+    const body = $('#profileBody');
+    if (!body) return;
+    if (apiEnabled && state.token) await loadOrders();
+    const u = state.user;
+    if (!u) return;
+    renderProfileModal();
     openModal('profileModal');
   }
 
@@ -627,6 +757,10 @@
     $$('[data-i18n-ph]').forEach((el) => { el.setAttribute('placeholder', t(el.getAttribute('data-i18n-ph'))); });
     $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.getAttribute('data-i18n-aria'))); });
     $$('.lang-switch button').forEach((b) => b.classList.toggle('on', b.getAttribute('data-lang') === state.lang));
+    if (apiEnabled) {
+      const shopNote = $('#shopNote'); if (shopNote) shopNote.textContent = t('shop.liveNote');
+      const orderSub = $('#orderSub'); if (orderSub) orderSub.textContent = t('order.pendingNote');
+    }
   }
 
   function setLang(lang) {
@@ -778,6 +912,7 @@
   }
 
   function init() {
+    consumeSteamHash();
     bindGlobalEvents();
     bindCartEvents();
     bindAuthEvents();
@@ -786,6 +921,7 @@
     renderAll();
     applyRoute();
     startDealTimer();
+    if (apiEnabled) loadMe();
   }
 
   window.Plaid = {

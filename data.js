@@ -1,5 +1,6 @@
 ﻿/* Plaid Rust — данные и локализация */
-window.STEAM_LOGIN_URL = ''; // Серверный адрес Steam OpenID, например '/auth/steam' (необязательно)
+window.STEAM_LOGIN_URL = ''; // Устарело: оставлено для совместимости
+window.PLAID_API = ''; // Адрес Cloudflare Worker (например, https://plaid-rust-auth.<subdomain>.workers.dev). Пусто — демо-режим.
 
 window.I18N = {
   ru: {
@@ -90,7 +91,16 @@ window.I18N = {
     'auth.steamTitle': 'Вход через Steam', 'auth.steamSub': 'Steam OpenID • Plaid Rust', 'auth.title': 'Авторизация',
     'auth.sub': 'Войдите через Steam, чтобы оформлять заказы и видеть историю покупок.', 'auth.demoFlag': 'Демо-режим',
     'auth.nickLabel': 'Ник в Steam', 'auth.idLabel': 'Steam ID (необязательно)', 'auth.submit': 'Войти через Steam',
-    'auth.note': 'Сайт статический, поэтому реальный Steam OpenID здесь не выполняется: профиль создаётся локально в браузере. Для боевого входа подключите серверный адрес /auth/steam в переменной STEAM_LOGIN_URL.',
+    'auth.note': 'Сейчас сайт работает в демо-режиме: профиль создаётся локально в браузере. Для боевого входа через Steam укажите адрес Cloudflare Worker в переменной PLAID_API.',
+    'auth.realNote': 'Вход выполняется на сайте Steam (OpenID). Пароль от Steam сайту не передаётся.',
+    'auth.errSteam': 'Не удалось войти через Steam. Попробуйте ещё раз.',
+    'cart.orderNote': 'Оплата подтверждается администратором вручную',
+    'shop.liveNote': 'Оплата подтверждается администратором вручную: оформите заказ, оплатите его и сообщите администратору номер заказа — статус появится в личном кабинете.',
+    'order.pendingNote': 'Заказ создан и ожидает подтверждения оплаты. После оплаты сообщите администратору номер заказа — он подтвердит платёж, и статус в личном кабинете изменится на «Оплачен».',
+    'order.err': 'Не удалось создать заказ. Попробуйте ещё раз.',
+    'order.status.pending': 'Ожидает подтверждения',
+    'order.status.paid': 'Оплачен',
+    'order.status.cancelled': 'Отменён',
     'auth.nickPh': 'PlaidPlayer', 'auth.errNick': 'Укажите ник в Steam (2–24 символа)', 'auth.errId': 'Steam ID должен состоять из 17 цифр и начинаться с 7656119',
     'auth.welcome': 'Вы вошли как {nick}', 'auth.profile': 'Личный кабинет', 'auth.logout': 'Выйти', 'auth.logoutDone': 'Вы вышли из аккаунта',
     'auth.checking': 'Проверяем Steam…',
@@ -189,7 +199,16 @@ window.I18N = {
     'auth.steamTitle': 'Sign in through Steam', 'auth.steamSub': 'Steam OpenID • Plaid Rust', 'auth.title': 'Authorization',
     'auth.sub': 'Sign in via Steam to place orders and see your purchase history.', 'auth.demoFlag': 'Demo mode',
     'auth.nickLabel': 'Steam nickname', 'auth.idLabel': 'Steam ID (optional)', 'auth.submit': 'Sign in through Steam',
-    'auth.note': 'This site is static, so real Steam OpenID is not performed here: the profile is created locally in your browser. For production, connect a backend endpoint /auth/steam via STEAM_LOGIN_URL.',
+    'auth.note': 'The site is currently running in demo mode: the profile is created locally in your browser. For real Steam sign-in, set the Cloudflare Worker URL in PLAID_API.',
+    'auth.realNote': 'Sign-in is performed on Steam (OpenID). Your Steam password is never shared with the site.',
+    'auth.errSteam': 'Steam sign-in failed. Please try again.',
+    'cart.orderNote': 'Payments are confirmed manually by an admin',
+    'shop.liveNote': 'Payments are confirmed manually by an admin: place an order, pay it and tell the admin the order number — the status will appear in your account.',
+    'order.pendingNote': 'The order has been created and is awaiting payment confirmation. After paying, tell the admin your order number — they will confirm the payment and the status will change to "Paid".',
+    'order.err': 'Could not create the order. Please try again.',
+    'order.status.pending': 'Awaiting confirmation',
+    'order.status.paid': 'Paid',
+    'order.status.cancelled': 'Cancelled',
     'auth.nickPh': 'PlaidPlayer', 'auth.errNick': 'Enter a Steam nickname (2–24 characters)', 'auth.errId': 'Steam ID must be 17 digits starting with 7656119',
     'auth.welcome': 'Signed in as {nick}', 'auth.profile': 'Account', 'auth.logout': 'Sign out', 'auth.logoutDone': 'Signed out',
     'auth.checking': 'Checking Steam…',

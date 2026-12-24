@@ -1,0 +1,16 @@
+name = "plaid-rust-auth"
+main = "worker.js"
+compatibility_date = "2026-12-01"
+
+[vars]
+SITE_URL = "https://plaidrust.ru/"
+ALLOWED_ORIGINS = "https://plaidrust.ru,https://www.plaidrust.ru,https://koyczzz-glitch.github.io"
+
+# KV namespace создаётся один раз: npx wrangler kv namespace create ORDERS
+# и его id вписывается сюда (или привязывается в панели Cloudflare).
+[[kv_namespaces]]
+binding = "ORDERS"
+id = "REPLACE_WITH_KV_NAMESPACE_ID"
+
+# Секрет ADMIN_TOKEN задаётся командой: npx wrangler secret put ADMIN_TOKEN
+# (значение — длинная случайная строка; вводится в админ-панели /admin).
