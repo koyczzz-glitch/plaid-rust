@@ -1,0 +1,509 @@
+﻿<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Plaid Rust — магазин и инструменты для Rust</title>
+<meta name="description" content="Plaid Rust — сервера Rust в режиме Классик: магазин привилегий, генератор биндов, калькулятор рейда, настройки FPS и помощь игрокам.">
+<meta name="theme-color" content="#e5322d">
+<link rel="icon" type="image/svg+xml" href="plaid-rust-assets/plaid-rust-logo.svg">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body data-page="shop">
+
+<!-- ================= HEADER ================= -->
+<header class="header">
+  <div class="container header-inner">
+    <a class="logo" href="#/shop" aria-label="Plaid Rust">
+      <span class="logo-mark" aria-hidden="true">
+        <img src="plaid-rust-assets/plaid-rust-logo.svg" alt="">
+      </span>
+      <span class="logo-text"><b>PLAID</b><span>RUST</span></span>
+    </a>
+
+    <nav class="nav" id="mainNav" aria-label="Основная навигация">
+      <a href="#/shop" data-view="shop" data-i18n="nav.shop" class="active">Привилегии</a>
+      <a href="#/servers" data-view="servers" data-i18n="nav.servers">Сервера</a>
+      <a href="#/tools" data-view="tools" data-i18n="nav.tools">Инструменты</a>
+      <a href="#/help" data-view="help" data-i18n="nav.help">Помощь</a>
+    </nav>
+
+    <div class="header-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="ru" class="on">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="icon-btn" id="cartBtn" aria-label="Корзина">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="20" r="1.6"/><circle cx="18" cy="20" r="1.6"/><path d="M2 3h3l2.4 12.2a2 2 0 0 0 2 1.6h8.6a2 2 0 0 0 2-1.6L21.5 7H6"/></svg>
+        <span class="cart-count hidden" id="cartCount">0</span>
+      </button>
+      <div id="authArea"></div>
+      <button type="button" class="burger" id="burgerBtn" aria-label="Меню" aria-expanded="false">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 7h16M4 12h16M4 17h16"/></svg>
+      </button>
+    </div>
+  </div>
+  <div class="mobile-menu" id="mobileMenu">
+    <a href="#/shop" data-i18n="nav.shop">Привилегии</a>
+    <a href="#/servers" data-view="servers" data-i18n="nav.servers">Сервера</a>
+    <a href="#/tools" data-view="tools" data-i18n="nav.tools">Инструменты</a>
+    <a href="#/help" data-view="help" data-i18n="nav.help">Помощь</a>
+    <div class="mm-actions">
+      <div class="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="ru" class="on">RU</button>
+        <button type="button" data-lang="en">EN</button>
+      </div>
+      <button type="button" class="btn btn-steam btn-sm" id="mmAuthBtn" data-open-auth>
+        <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.98 2a10 10 0 0 0-9.96 9.04l5.36 2.22a2.84 2.84 0 0 1 1.6-.5h.16l2.39-3.46v-.05a3.8 3.8 0 1 1 3.8 3.8h-.08l-3.4 2.43v.13a2.85 2.85 0 0 1-5.67.36L2.3 14.37A10 10 0 1 0 11.98 2Zm-4.3 15.2-1.28-.53a2.14 2.14 0 0 0 3.83-.92 2.14 2.14 0 0 0-2.93-1.98l1.33.55a1.58 1.58 0 0 1-1.2 2.92l.25-.04Zm4.32-5.1a2.53 2.53 0 1 0 0-5.06 2.53 2.53 0 0 0 0 5.06Zm0-.62a1.9 1.9 0 1 1 0-3.82 1.9 1.9 0 0 1 0 3.82Z"/></svg>
+        <span data-i18n="auth.login">Войти через Steam</span>
+      </button>
+    </div>
+  </div>
+</header>
+
+<main>
+<!-- ================= SHOP ================= -->
+<section class="section page-view active" id="shop" data-view="shop">
+  <div class="container">
+    <div class="shop-hero">
+      <div>
+        <div class="eyebrow" data-i18n="shop.eyebrow">Официальный магазин</div>
+        <h1><span data-i18n="shop.title1">Магазин</span><em>Plaid Rust</em></h1>
+        <p data-i18n="shop.sub">Привилегии для серверов Plaid Rust. Один режим — Классик: честный Rust без модов и лишних механик.</p>
+        <div class="hero-badges">
+          <span class="pill pill-red"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z"/></svg><span data-i18n="shop.badge1">Безопасная оплата</span></span>
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M13 2 4 14h7l-1 8 9-12h-7l1-8Z"/></svg><span data-i18n="shop.badge2">Выдача сразу после оплаты</span></span>
+          <span class="pill"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg><span data-i18n="shop.badge3">Поддержка 24/7</span></span>
+        </div>
+      </div>
+      <aside class="hero-panel" aria-label="Режим сервера">
+        <h3 data-i18n="shop.modeTitle">Режим сервера</h3>
+        <p data-i18n="shop.modeText">Товары в магазине привязаны к выбранному режиму. Сейчас доступен только Классик.</p>
+        <div class="mode-row">
+          <span class="mode-chip">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+            <span data-i18n="shop.modeClassic">Классик</span>
+          </span>
+          <span class="mode-note" data-i18n="shop.modeNote">Другие режимы пока не подключены</span>
+        </div>
+        <div class="discount-line">
+          <div><b data-i18n="shop.dealTitle">Товар дня: Vip −30%</b>
+            <div class="mode-note" data-i18n="shop.dealSub">Скидка сгорает в полночь по Москве</div>
+          </div>
+          <div class="countdown" id="dealTimer">00:00:00<small data-i18n="shop.dealLeft">до конца акции</small></div>
+        </div>
+      </aside>
+    </div>
+
+    <div class="products-head">
+      <h3 data-i18n="shop.ranksTitle">Привилегии</h3>
+      <span class="muted" style="font-size:13px" data-i18n="shop.ranksHint">Нажмите на карточку, чтобы выбрать срок и посмотреть все возможности</span>
+    </div>
+    <div class="products-grid" id="ranksGrid"></div>
+
+    <div class="note-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg>
+      <span data-i18n="shop.demoNote">Это демонстрационный магазин: оплата и выдача товаров не подключены, корзина и заказы хранятся только в вашем браузере.</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= SERVERS ================= -->
+<section class="section page-view" id="servers" data-view="servers">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" data-i18n="servers.eyebrow">Сервера Plaid Rust</div>
+        <h2 class="section-title"><span data-i18n="servers.title1">Только</span> <em data-i18n="servers.title2">Классик</em></h2>
+        <p class="section-sub" data-i18n="servers.sub">Классический Rust без модов: ванильные рецепты, рейды и вайпы. Выберите формат команды и подключайтесь.</p>
+      </div>
+      <div class="server-online-summary"><span class="dot-live"></span><span id="serversSummary"></span></div>
+    </div>
+    <div class="servers-toolbar">
+      <div class="seg" id="serverFilter" role="tablist" aria-label="Фильтр серверов"></div>
+    </div>
+    <div class="servers-grid" id="serversGrid"></div>
+    <div class="note-box">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 8v.01M11 12h1v5h1"/></svg>
+      <span data-i18n="servers.demoNote">Онлайн и адреса серверов — демонстрационные. Кнопка «Играть» открывает подключение через Steam (steam://connect).</span>
+    </div>
+  </div>
+</section>
+
+<!-- ================= TOOLS ================= -->
+<section class="section page-view" id="tools" data-view="tools">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" data-i18n="tools.eyebrow">Инструменты игрока</div>
+        <h2 class="section-title"><span data-i18n="tools.title1">Инструменты</span> <em data-i18n="tools.title2">для Rust</em></h2>
+        <p class="section-sub" data-i18n="tools.sub">Бинды, настройки FPS, калькулятор рейда, гид по монументам и разбор ошибок подключения — всё на одной странице.</p>
+      </div>
+    </div>
+
+    <div class="tool-tabs" id="toolTabs" role="tablist">
+      <button type="button" class="tool-tab on" data-tool="binds">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="6" width="20" height="12" rx="2"/><path d="M6 10h.01M10 10h.01M14 10h.01M18 10h.01M7 14h10"/></svg>
+        <span data-i18n="tools.tab.binds">Генератор биндов</span>
+      </button>
+      <button type="button" class="tool-tab" data-tool="fps">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3a9 9 0 1 0 9 9"/><path d="M12 12 17 7"/><path d="M18 3v4h-4"/></svg>
+        <span data-i18n="tools.tab.fps">FPS и оптимизация</span>
+      </button>
+      <button type="button" class="tool-tab" data-tool="raid">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="3"/><path d="M12 2v4M12 18v4M2 12h4M18 12h4M5 5l2.5 2.5M16.5 16.5 19 19M19 5l-2.5 2.5M7.5 16.5 5 19"/></svg>
+        <span data-i18n="tools.tab.raid">Калькулятор рейда</span>
+      </button>
+      <button type="button" class="tool-tab" data-tool="monuments">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 21h18M5 21V9l7-5 7 5v12M9 21v-6h6v6"/></svg>
+        <span data-i18n="tools.tab.monuments">Гид по РТ и коды камер</span>
+      </button>
+      <button type="button" class="tool-tab" data-tool="connect">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M10 13a5 5 0 0 0 7.5.5l2-2a5 5 0 0 0-7-7l-1 1"/><path d="M14 11a5 5 0 0 0-7.5-.5l-2 2a5 5 0 0 0 7 7l1-1"/></svg>
+        <span data-i18n="tools.tab.connect">Ошибки подключения</span>
+      </button>
+    </div>
+
+    <!-- BINDS -->
+    <div class="tool-panel on" id="tool-binds" data-panel="binds">
+      <div class="tool-card">
+        <h3 data-i18n="binds.title">Бинды для Rust</h3>
+        <p class="lead" data-i18n="binds.lead">Выберите готовые бинды или поменяйте клавиши под себя — соберём одну строку для консоли F1. Строка вставляется в консоль и сохраняется командой writecfg.</p>
+        <div class="tool-toolbar">
+          <input class="input" id="bindsSearch" data-i18n-aria="binds.search" type="search" data-i18n-ph="binds.search" placeholder="Поиск по биндам…" style="flex:1;min-width:200px">
+          <button type="button" class="btn btn-ghost btn-sm" id="bindsReset" data-i18n="binds.reset">Сбросить выбор</button>
+        </div>
+        <div class="chips" id="bindsCats" style="margin-top:12px"></div>
+        <div class="binds-list" id="bindsList"></div>
+        <div style="margin-top:18px">
+          <div class="result-line"><span data-i18n="binds.selected">Выбрано биндов:</span> <b id="bindsCount">0</b></div>
+          <div class="code-out" id="bindsOutput"></div>
+          <div class="copy-row">
+            <button type="button" class="btn btn-primary" id="bindsCopy">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+              <span data-i18n="binds.copy">Скопировать строку для F1</span>
+            </button>
+            <span class="muted" style="font-size:12.5px" data-i18n="binds.limit">За одну строку — до 15 биндов (ограничение meta.exec).</span>
+          </div>
+        </div>
+      </div>
+      <div class="tool-card">
+        <h3 data-i18n="binds.faqTitle">Частые вопросы о биндах</h3>
+        <div class="faq" id="bindsFaq" style="margin-top:14px"></div>
+      </div>
+    </div>
+
+    <!-- FPS -->
+    <div class="tool-panel" id="tool-fps" data-panel="fps">
+      <div class="tool-card">
+        <h3 data-i18n="fps.title">FPS и оптимизация</h3>
+        <p class="lead" data-i18n="fps.lead">Выберите пресет или соберите настройки под свой ПК — получите готовые команды для консоли F1 и строку meta.exec.</p>
+        <div class="fps-grid" id="fpsPresets"></div>
+        <div class="tool-toolbar">
+          <label class="field"><span data-i18n="fps.gpu">Видеокарта</span>
+            <select class="select" id="fpsGpu">
+              <option value="integrated" data-i18n="fps.gpuIntegrated">Встроенная графика</option>
+              <option value="low" data-i18n="fps.gpuLow">GTX 1050 / RX 560 / GT 1030</option>
+              <option value="mid" selected data-i18n="fps.gpuMid">GTX 1660 / RTX 3050 / RX 580</option>
+              <option value="high" data-i18n="fps.gpuHigh">RTX 3060 / RX 6600 и выше</option>
+              <option value="ultra" data-i18n="fps.gpuUltra">RTX 4070 / RX 7700 и выше</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="fps.ram">Оперативная память</span>
+            <select class="select" id="fpsRam">
+              <option value="8">8 GB</option>
+              <option value="16" selected>16 GB</option>
+              <option value="32">32 GB+</option>
+            </select>
+          </label>
+          <label class="field"><span data-i18n="fps.res">Разрешение</span>
+            <select class="select" id="fpsRes">
+              <option value="1080" selected>1920×1080</option>
+              <option value="1440">2560×1440</option>
+              <option value="2160">3840×2160</option>
+            </select>
+          </label>
+          <button type="button" class="btn btn-primary" id="fpsPick" style="align-self:flex-end" data-i18n="fps.pick">Подобрать настройки</button>
+        </div>
+        <div style="margin-top:16px">
+          <div class="result-line"><span data-i18n="fps.renderScale">Масштаб рендера</span> <b id="fpsScaleVal">100%</b></div>
+          <div class="range-row"><input type="range" id="fpsScale" data-i18n-aria="fps.renderScale" min="50" max="100" step="5" value="100"></div>
+        </div>
+        <div class="code-out" id="fpsOutput"></div>
+        <div class="copy-row">
+          <button type="button" class="btn btn-primary" id="fpsCopy">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15V5a2 2 0 0 1 2-2h8"/></svg>
+            <span data-i18n="fps.copy">Скопировать команды</span>
+          </button>
+          <button type="button" class="btn btn-ghost" id="fpsReset" data-i18n="fps.reset">Сброс к высоким настройкам</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- RAID -->
+    <div class="tool-panel" id="tool-raid" data-panel="raid">
+      <div class="tool-card" style="margin-bottom:18px">
+        <h3 data-i18n="raid.title">Калькулятор рейда</h3>
+        <p class="lead" data-i18n="raid.lead">Выберите цель, количество и тип взрывчатки — посчитаем, сколько нужно и сколько это серы. Клик по строке таблицы тоже подставляет цель в калькулятор.</p>
+      </div>
+      <div class="raid-layout">
+        <div>
+          <div class="tool-toolbar" style="margin:0 0 12px">
+            <input class="input" id="raidSearch" data-i18n-aria="raid.search" type="search" data-i18n-ph="raid.search" placeholder="Поиск цели…" style="flex:1;min-width:180px">
+            <div class="chips" id="raidGroups"></div>
+          </div>
+          <div class="raid-table-wrap">
+            <table class="raid-table">
+              <thead>
+                <tr>
+                  <th data-i18n="raid.colTarget">Цель</th>
+                  <th data-i18n="raid.colHp">HP</th>
+                  <th data-i18n="raid.colC4">C4</th>
+                  <th data-i18n="raid.colRocket">Ракеты</th>
+                  <th data-i18n="raid.colSatchel">Сачели</th>
+                  <th data-i18n="raid.colBean">Бобовки</th>
+                  <th data-i18n="raid.colAmmo">Разрывные</th>
+                </tr>
+              </thead>
+              <tbody id="raidTbody"></tbody>
+            </table>
+          </div>
+        </div>
+        <aside class="raid-calc" id="raidCalc">
+          <h3 data-i18n="raid.calcTitle">Посчитать рейд</h3>
+          <div class="form-stack" style="margin-top:14px">
+            <label class="field"><span data-i18n="raid.target">Цель</span>
+              <select class="select" id="raidTarget"></select>
+            </label>
+            <label class="field"><span data-i18n="raid.explosive">Взрывчатка</span>
+              <select class="select" id="raidExplosive">
+                <option value="c4">C4</option>
+                <option value="rocket">Ракета</option>
+                <option value="satchel">Сачель</option>
+                <option value="bean">Бобовка</option>
+                <option value="ammo">Разрывные патроны</option>
+              </select>
+            </label>
+            <div class="field"><span data-i18n="raid.qty">Количество целей</span>
+              <div class="num-input">
+                <button type="button" id="raidMinus" aria-label="-">−</button>
+                <input type="number" id="raidQty" data-i18n-aria="raid.qty" value="1" min="1" max="999">
+                <button type="button" id="raidPlus" aria-label="+">+</button>
+              </div>
+            </div>
+          </div>
+          <div class="raid-result">
+            <div class="rr-row"><span data-i18n="raid.need">Нужно взрывчатки</span><b id="raidNeed">0</b></div>
+            <div class="rr-row"><span data-i18n="raid.perUnit">Сера за одну цель</span><b id="raidPer">0</b></div>
+            <div class="rr-row rr-total"><span data-i18n="raid.total">Всего серы</span><b id="raidTotal">0</b></div>
+          </div>
+          <p class="muted" style="font-size:12px;margin-top:12px" data-i18n="raid.note">Сера: C4 — 2200, ракета — 1400, сачель — 480, бобовка — 120, разрывной — 25.</p>
+        </aside>
+      </div>
+    </div>
+
+    <!-- MONUMENTS -->
+    <div class="tool-panel" id="tool-monuments" data-panel="monuments">
+      <div class="tool-card">
+        <h3 data-i18n="mono.title">Гид по РТ и коды камер</h3>
+        <p class="lead" data-i18n="mono.lead">Монументы Rust: какая карта доступа нужна, что взять с собой и коды камер. Нажмите на код, чтобы скопировать.</p>
+        <div class="tool-toolbar">
+          <input class="input" id="monoSearch" data-i18n-aria="mono.search" type="search" data-i18n-ph="mono.search" placeholder="Поиск монумента…" style="flex:1;min-width:200px">
+        </div>
+        <div class="mono-grid" id="monoGrid"></div>
+      </div>
+    </div>
+
+    <!-- CONNECT -->
+    <div class="tool-panel" id="tool-connect" data-panel="connect">
+      <div class="tool-card">
+        <h3 data-i18n="connect.title">Ошибки подключения к Rust</h3>
+        <p class="lead" data-i18n="connect.lead">Введите текст ошибки — покажем, что она значит и что сделать. Если ничего не нашлось, напишите в поддержку.</p>
+        <div class="tool-toolbar">
+          <input class="input" id="connectSearch" data-i18n-aria="connect.search" type="search" data-i18n-ph="connect.search" placeholder="Например: Steam Auth Timeout или EAC…" style="flex:1;min-width:200px">
+        </div>
+        <div class="err-list" id="errList"></div>
+        <p class="muted hidden" id="errEmpty" style="margin-top:14px;font-size:13.5px" data-i18n="connect.empty">Ничего не нашлось. Проверьте текст ошибки или напишите в поддержку в разделе «Помощь».</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ================= HELP ================= -->
+<section class="section page-view" id="help" data-view="help">
+  <div class="container">
+    <div class="section-head">
+      <div>
+        <div class="eyebrow" data-i18n="help.eyebrow">Поддержка</div>
+        <h2 class="section-title"><span data-i18n="help.title1">Помощь</span> <em data-i18n="help.title2">игрокам</em></h2>
+        <p class="section-sub" data-i18n="help.sub">Ответы на частые вопросы, правила серверов и контакты поддержки Plaid Rust.</p>
+      </div>
+    </div>
+    <div class="tool-card ig-card">
+      <h3 data-i18n="ig.title">Меню сервера в игре</h3>
+      <p class="lead" data-i18n="ig.sub">Нажмите /menu в игре (или клавишу U с биндом bind u menu) — откроется меню Plaid Rust: привилегии, наборы и расписание вайпов.</p>
+      <div class="ig-window" id="igMenu"></div>
+    </div>
+    <div class="help-grid">
+      <div class="faq" id="helpFaq"></div>
+      <div class="help-side">
+        <div class="help-card">
+          <h4 data-i18n="help.rulesTitle">Правила серверов</h4>
+          <ul id="rulesList"></ul>
+        </div>
+        <div class="help-card">
+          <h4 data-i18n="help.contactsTitle">Связаться с нами</h4>
+          <div class="contact-list">
+            <a class="contact-btn" href="https://t.me/plaidrust" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21 4-3 16-6-4.5L9 19l-.5-6.5L3 10l18-6Z"/></svg>
+              <span data-i18n="help.tg">Telegram</span><span>@plaidrust</span>
+            </a>
+            <a class="contact-btn" href="https://discord.gg/plaidrust" target="_blank" rel="noopener">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 12a4 4 0 0 1 8 0v4a4 4 0 0 1-4 4 4 4 0 0 1-4-4v-4Z"/><path d="M5 9c2-2 4-3 7-3s5 1 7 3"/></svg>
+              <span data-i18n="help.ds">Discord</span><span>discord.gg/plaidrust</span>
+            </a>
+            <a class="contact-btn" href="mailto:support@plaid.gg">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="5" width="18" height="14" rx="2"/><path d="m3 7 9 6 9-6"/></svg>
+              <span data-i18n="help.mail">Почта</span><span>support@plaid.gg</span>
+            </a>
+          </div>
+          <p class="muted" style="font-size:12px;margin-top:12px" data-i18n="help.contactsNote">Контакты демонстрационные и не ведут на реальные аккаунты.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ================= FOOTER ================= -->
+<footer class="footer">
+  <div class="container">
+    <div class="footer-inner">
+      <div>
+        <a class="logo" href="#/shop" aria-label="Plaid Rust">
+          <span class="logo-mark" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none"><path d="M12 2 4 5v6c0 5 3.4 9.4 8 11 4.6-1.6 8-6 8-11V5l-8-3Z" fill="rgba(255,255,255,.18)" stroke="#fff" stroke-width="1.6"/><path d="M9 17V7h4.2c2.1 0 3.6 1.2 3.6 3s-1.5 3-3.6 3H11v4H9Z" fill="#fff"/></svg>
+          </span>
+          <span class="logo-text"><b>PLAID</b><span>RUST</span></span>
+        </a>
+        <p data-i18n="footer.about">Plaid Rust — демонстрационный игровой проект: магазин, сервера в режиме Классик и полезные инструменты для игроков Rust.</p>
+      </div>
+      <div>
+        <h5 data-i18n="footer.navTitle">Разделы</h5>
+        <div class="footer-links">
+          <a href="#/shop" data-i18n="nav.shop">Привилегии</a>
+          <a href="#/servers" data-view="servers" data-i18n="nav.servers">Сервера</a>
+          <a href="#/tools" data-view="tools" data-i18n="nav.tools">Инструменты</a>
+          <a href="#/help" data-view="help" data-i18n="nav.help">Помощь</a>
+        </div>
+      </div>
+      <div>
+        <h5 data-i18n="footer.legalTitle">Документы</h5>
+        <div class="footer-links">
+          <a href="#/help" data-i18n="footer.terms">Условия использования</a>
+          <a href="#/help" data-i18n="footer.privacy">Политика конфиденциальности</a>
+          <a href="#/help" data-i18n="footer.offer">Не является публичной офертой</a>
+        </div>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span>© <span id="year">2026</span> Plaid Rust</span>
+      <span data-i18n="footer.demo">Демо-проект. Все цены, сервера и контакты вымышлены.</span>
+    </div>
+  </div>
+</footer>
+
+<!-- ================= CART DRAWER ================= -->
+<div class="overlay" id="overlay"></div>
+<aside class="drawer" id="cartDrawer" aria-label="Корзина">
+  <div class="drawer-head">
+    <h3 data-i18n="cart.title">Корзина</h3>
+    <button type="button" class="x-btn" id="cartClose" aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+  </div>
+  <div class="drawer-body" id="cartBody"></div>
+  <div class="drawer-foot" id="cartFoot">
+    <div class="promo-row">
+      <input class="input" id="promoInput" data-i18n-aria="cart.promoPh" type="text" data-i18n-ph="cart.promoPh" placeholder="Промокод (PLAID10)">
+      <button type="button" class="btn btn-ghost btn-sm" id="promoBtn" data-i18n="cart.apply">Применить</button>
+    </div>
+    <div class="sum-row"><span data-i18n="cart.subtotal">Сумма</span><span id="cartSubtotal">0 ₽</span></div>
+    <div class="sum-row hidden" id="cartDiscountRow"><span data-i18n="cart.discount">Скидка</span><span class="minus" id="cartDiscount">0 ₽</span></div>
+    <div class="sum-row total"><span data-i18n="cart.total">Итого</span><span id="cartTotal">0 ₽</span></div>
+    <button type="button" class="btn btn-primary" id="checkoutBtn" data-i18n="cart.checkout">Оформить заказ</button>
+    <p class="muted" style="font-size:12px;text-align:center" data-i18n="cart.steamNote">Для оформления войдите через Steam</p>
+  </div>
+</aside>
+
+<!-- ================= PRODUCT MODAL ================= -->
+<div class="modal" id="productModal" role="dialog" aria-modal="true">
+  <div class="modal-box" id="productModalBox"></div>
+</div>
+
+<!-- ================= AUTH MODAL ================= -->
+<div class="modal" id="authModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button type="button" class="x-btn modal-close" data-close-modal aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div class="steam-head">
+      <svg viewBox="0 0 24 24" fill="currentColor"><path d="M11.98 2a10 10 0 0 0-9.96 9.04l5.36 2.22a2.84 2.84 0 0 1 1.6-.5h.16l2.39-3.46v-.05a3.8 3.8 0 1 1 3.8 3.8h-.08l-3.4 2.43v.13a2.85 2.85 0 0 1-5.67.36L2.3 14.37A10 10 0 1 0 11.98 2Zm-4.3 15.2-1.28-.53a2.14 2.14 0 0 0 3.83-.92 2.14 2.14 0 0 0-2.93-1.98l1.33.55a1.58 1.58 0 0 1-1.2 2.92l.25-.04Zm4.32-5.1a2.53 2.53 0 1 0 0-5.06 2.53 2.53 0 0 0 0 5.06Zm0-.62a1.9 1.9 0 1 1 0-3.82 1.9 1.9 0 0 1 0 3.82Z"/></svg>
+      <div><b data-i18n="auth.steamTitle">Вход через Steam</b><small data-i18n="auth.steamSub">Steam OpenID • Plaid Rust</small></div>
+    </div>
+    <h2 class="modal-title" data-i18n="auth.title">Авторизация</h2>
+    <p class="modal-sub" data-i18n="auth.sub">Войдите через Steam, чтобы оформлять заказы и видеть историю покупок.</p>
+    <div style="text-align:center;margin-top:10px"><span class="demo-flag" data-i18n="auth.demoFlag">Демо-режим</span></div>
+    <form class="form-stack" id="authForm" style="margin-top:18px" novalidate>
+      <label class="field"><span data-i18n="auth.nickLabel">Ник в Steam</span>
+        <input class="input" id="authNick" type="text" maxlength="24" placeholder="PlaidPlayer" autocomplete="nickname" required>
+      </label>
+      <label class="field"><span data-i18n="auth.idLabel">Steam ID (необязательно)</span>
+        <input class="input" id="authSteamId" type="text" inputmode="numeric" maxlength="17" placeholder="76561198000000000">
+      </label>
+      <div id="authError" class="hidden" style="color:#ff8a80;font-size:13px"></div>
+      <button type="submit" class="btn btn-primary" style="height:48px" data-i18n="auth.submit">Войти через Steam</button>
+    </form>
+    <p class="steam-note" data-i18n="auth.note">Сайт статический, поэтому реальный Steam OpenID здесь не выполняется: профиль создаётся локально в браузере. Для боевого входа подключите серверный адрес <code>/auth/steam</code> в переменной STEAM_LOGIN_URL.</p>
+  </div>
+</div>
+
+<!-- ================= ORDER MODAL ================= -->
+<div class="modal" id="orderModal" role="dialog" aria-modal="true">
+  <div class="modal-box">
+    <button type="button" class="x-btn modal-close" data-close-modal aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:50%;background:rgba(67,201,122,.16);display:grid;place-items:center">
+      <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="#43c97a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M4 12.5 9.5 18 20 6.5"/></svg>
+    </div>
+    <h2 class="modal-title" data-i18n="order.title">Заказ оформлен</h2>
+    <p class="modal-sub" data-i18n="order.sub">Демо-заказ сохранён в вашем браузере. В реальном проекте здесь была бы ссылка на оплату.</p>
+    <div class="code-out" id="orderSummary" style="margin-top:16px"></div>
+    <div class="modal-actions">
+      <button type="button" class="btn btn-primary" data-close-modal data-i18n="order.ok">Отлично</button>
+    </div>
+  </div>
+</div>
+
+<!-- ================= PROFILE MODAL ================= -->
+<div class="modal" id="profileModal" role="dialog" aria-modal="true">
+  <div class="modal-box wide">
+    <button type="button" class="x-btn modal-close" data-close-modal aria-label="Закрыть">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6 6 18"/></svg>
+    </button>
+    <h2 class="modal-title" style="text-align:left" data-i18n="profile.title">Личный кабинет</h2>
+    <p class="modal-sub" style="text-align:left" data-i18n="profile.sub">Профиль Steam и история демо-заказов</p>
+    <div id="profileBody" style="margin-top:18px"></div>
+  </div>
+</div>
+
+<div class="toasts" id="toasts" aria-live="polite"></div>
+
+<script src="data.js"></script>
+<script src="data-tools.js"></script>
+<script src="data-help.js"></script>
+<script src="app-core.js"></script>
+<script src="app-tools.js"></script>
+</body>
+</html>

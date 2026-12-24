@@ -1,0 +1,49 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512">
+  <defs>
+    <linearGradient id="bg" x1="0" y1="0" x2="1" y2="1">
+      <stop offset="0" stop-color="#1c0d0e"/>
+      <stop offset="1" stop-color="#090506"/>
+    </linearGradient>
+    <linearGradient id="rim" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffb1a8"/>
+      <stop offset=".5" stop-color="#ff5a4f"/>
+      <stop offset="1" stop-color="#a8140e"/>
+    </linearGradient>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#ffffff" stop-opacity=".22"/>
+      <stop offset=".45" stop-color="#ffffff" stop-opacity="0"/>
+    </linearGradient>
+    <pattern id="tartan" width="92" height="92" patternUnits="userSpaceOnUse">
+      <rect width="92" height="92" fill="#7e1410"/>
+      <rect x="0" y="0" width="92" height="20" fill="#b3241b" opacity=".9"/>
+      <rect x="0" y="56" width="92" height="10" fill="#ff6b5e" opacity=".55"/>
+      <rect x="0" y="0" width="20" height="92" fill="#b3241b" opacity=".9"/>
+      <rect x="56" y="0" width="10" height="92" fill="#ff6b5e" opacity=".55"/>
+      <rect x="36" y="0" width="3" height="92" fill="#ffd166" opacity=".55"/>
+      <rect x="0" y="36" width="92" height="3" fill="#ffd166" opacity=".55"/>
+    </pattern>
+    <clipPath id="shieldClip">
+      <path d="M256 46 100 104v152c0 114 66 184 156 216 90-32 156-102 156-216V104L256 46Z"/>
+    </clipPath>
+    <filter id="shadow" x="-20%" y="-20%" width="140%" height="140%">
+      <feDropShadow dx="0" dy="10" stdDeviation="14" flood-color="#000" flood-opacity=".55"/>
+    </filter>
+  </defs>
+
+  <rect x="8" y="8" width="496" height="496" rx="112" fill="url(#bg)"/>
+  <rect x="8.5" y="8.5" width="495" height="495" rx="111.5" fill="none" stroke="#3a1616" stroke-width="2"/>
+
+  <g filter="url(#shadow)">
+    <path d="M256 46 100 104v152c0 114 66 184 156 216 90-32 156-102 156-216V104L256 46Z" fill="#0d0708"/>
+    <g clip-path="url(#shieldClip)">
+      <rect x="60" y="20" width="400" height="480" fill="url(#tartan)"/>
+      <rect x="60" y="20" width="400" height="480" fill="url(#shine)"/>
+      <path d="M256 46 100 104v152c0 114 66 184 156 216 90-32 156-102 156-216V104L256 46Z" fill="#0d0708" opacity=".38"/>
+    </g>
+    <path d="M256 46 100 104v152c0 114 66 184 156 216 90-32 156-102 156-216V104L256 46Z" fill="none" stroke="url(#rim)" stroke-width="14" stroke-linejoin="round"/>
+    <path d="M256 62 112 116v140c0 104 58 168 144 200 86-32 144-96 144-200V116L256 62Z" fill="none" stroke="#ffffff" stroke-opacity=".28" stroke-width="3" stroke-linejoin="round"/>
+  </g>
+
+  <text x="258" y="330" text-anchor="middle" font-family="Bahnschrift, 'Arial Black', Impact, 'Segoe UI', sans-serif" font-weight="900" font-size="216" fill="#160a0b" stroke="#160a0b" stroke-width="16" stroke-linejoin="round">P</text>
+  <text x="256" y="324" text-anchor="middle" font-family="Bahnschrift, 'Arial Black', Impact, 'Segoe UI', sans-serif" font-weight="900" font-size="216" fill="#ffffff">P</text>
+</svg>
